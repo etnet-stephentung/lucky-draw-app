@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamer Lucky Draw Spinner</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #090d16;
+            background-image: 
+                radial-gradient(at 50% 0%, #1e1b4b 0px, transparent 75%),
+                radial-gradient(at 100% 100%, #0f172a 0px, transparent 50%);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .header-title {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            color: #38bdf8;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            width: 40px;
+            height: 40px;
+            filter: drop-shadow(0 0 8px #38bdf8);
+        }
+
+        .spinner-container {
+            position: relative;
+            width: 380px;
+            height: 380px;
+            margin-bottom: 25px;
+        }
+
+        /* Top Pointer Arrow */
+        .pointer {
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 32px solid #38bdf8;
+            z-index: 10;
+            filter: drop-shadow(0 0 10px #38bdf8);
+        }
+
+        /* Center Gamer Badge */
+        .center-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 70px;
+            height: 70px;
+            background: #0f172a;
+            border: 4px solid #38bdf8;
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+        }
+
+        .center-badge svg {
+            width: 40px;
+            height: 40px;
+        }
+
+        canvas {
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 0 8px #1e293b, 0 0 15px #38bdf8;
+            transition: transform 4s cubic-bezier(0.15, 0.85, 0.35, 1.02);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2563eb, #0284c7);
+            color: #ffffff;
+            border: 2px solid #38bdf8;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.8);
+            background: linear-gradient(135deg, #1d4ed8, #0369a1);
+        }
+
+        button.btn-secondary {
+            background: linear-gradient(135deg, #334155, #1e293b);
+            border-color: #64748b;
+            box-shadow: none;
+        }
+
+        button.btn-secondary:hover {
+            background: linear-gradient(135deg, #475569, #334155);
+            border-color: #94a3b8;
+        }
+
+        button:disabled {
+            background: #1e293b;
+            border-color: #334155;
+            color: #64748b;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* Winner Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid #38bdf8;
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+            animation: popIn 0.3s ease-out;
+            max-width: 320px;
+            width: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .winner-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #38bdf8;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
+            margin-bottom: 15px;
+            background: #1e293b;
+        }
+
+        .modal-content h2 {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .winner-name {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #38bdf8;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            text-transform: capitalize;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">
+        <svg class="header-icon" viewBox="0 0 24 24" fill="#38bdf8">
+            <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H9v2H7v-2H5v-2h2V9h2v2h2v2zm4.5 1c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+        </svg>
+        Lucky Draw
+    </div>
+
+    <div class="spinner-container">
+        <div class="pointer"></div>
+        <div class="center-badge">
+            <svg viewBox="0 0 24 24" fill="#38bdf8">
+                <path d="M12 2a5 5 0 0 0-5 5v1a5 5 0 0 0 10 0V7a5 5 0 0 0-5-5zm4 8.5E-3a.5.5 0 0 1 .5.5v1a4.5 4.5 0 0 1-9 0V7a.5.5 0 0 1 .5-.5h8z"/>
+                <path d="M12 14c-4.42 0-8 1.79-8 4v2h16v-2c0-2.21-3.58-4-8-4z"/>
+            </svg>
+        </div>
+        <canvas id="wheel" width="380" height="380"></canvas>
+    </div>
+
+    <div class="controls">
+        <button id="spin-btn">Spin Wheel</button>
+        <button id="add-btn" class="btn-secondary">+3 Random Names</button>
+    </div>
+
+    <!-- Winner Display Modal -->
+    <div class="modal" id="winner-modal">
+        <div class="modal-content">
+            <img id="winner-img" class="winner-avatar" src="" alt="Winner Avatar">
+            <h2>Winner Chosen</h2>
+            <div class="winner-name" id="winner-text"></div>
+            <button onclick="closeModal()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const initialPlayers = [
+            { name: 'Judy', icon: 'https://api.dicebear.com/7.x/bottts/svg?seed=Judy' },
+            { name: 'Andrew', icon: 'https://api.dicebear.com/7.x/bottts/svg?seed=Andrew' },
+            { name: 'Kelly', icon: 'https://api.dicebear.com/7.x/bottts/svg?seed=Kelly' },
+            { name: 'Cici', icon: 'https://api.dicebear.com/7.x/bottts/svg?seed=Cici' }
+        ];
+
+        const randomPool = [
+            'Alex', 'Sam', 'Chris', 'Jordan', 'Taylor', 'Morgan', 
+            'Riley', 'Casey', 'Dakota', 'Skyler', 'Jamie', 'Avery'
+        ];
+
+        const colors = ['#2563eb', '#1e293b', '#0284c7', '#334155', '#1d4ed8', '#0f172a'];
+
+        let players = [...initialPlayers];
+        let loadedImages = {};
+
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spin-btn');
+        const addBtn = document.getElementById('add-btn');
+        const modal = document.getElementById('winner-modal');
+        const winnerText = document.getElementById('winner-text');
+        const winnerImg = document.getElementById('winner-img');
+
+        const size = canvas.width;
+        const center = size / 2;
+        const radius = center - 10;
+        let currentRotation = 0;
+
+        // Preload player avatar icons onto offscreen Image objects
+        function preloadImages(callback) {
+            let loadedCount = 0;
+            players.forEach(player => {
+                if (!loadedImages[player.name]) {
+                    const img = new Image();
+                    img.crossOrigin = 'anonymous';
+                    img.src = player.icon;
+                    img.onload = () => {
+                        loadedImages[player.name] = img;
+                        loadedCount++;
+                        if (loadedCount === players.length && callback) callback();
+                    };
+                } else {
+                    loadedCount++;
+                    if (loadedCount === players.length && callback) callback();
+                }
+            });
+        }
+
+        function drawWheel() {
+            ctx.clearRect(0, 0, size, size);
+            const sliceAngle = (2 * Math.PI) / players.length;
+
+            players.forEach((player, i) => {
+                const angle = i * sliceAngle;
+
+                // Slice Segment
+                ctx.beginPath();
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.moveTo(center, center);
+                ctx.arc(center, center, radius, angle, angle + sliceAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                // Segment Divider Lines
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#0f172a';
+                ctx.stroke();
+
+                // Text & Icon Rendering
+                ctx.save();
+                ctx.translate(center, center);
+                ctx.rotate(angle + sliceAngle / 2);
+
+                // Draw Text
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 16px Trebuchet MS';
+                ctx.fillText(player.name.toUpperCase(), radius - 60, 6);
+
+                // Draw Avatar Icon
+                const img = loadedImages[player.name];
+                if (img) {
+                    const iconSize = 32;
+                    ctx.drawImage(img, radius - 48, -iconSize / 2, iconSize, iconSize);
+                }
+
+                ctx.restore();
+            });
+        }
+
+        function spin() {
+            spinBtn.disabled = true;
+            addBtn.disabled = true;
+
+            const randomDegrees = Math.floor(Math.random() * 360);
+            const totalSpin = 1800 + randomDegrees; 
+
+            currentRotation += totalSpin;
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                calculateWinner(currentRotation);
+                spinBtn.disabled = false;
+                addBtn.disabled = false;
+            }, 4000);
+        }
+
+        function calculateWinner(rotation) {
+            const actualDegree = (rotation + 90) % 360;
+            const normalizedDegree = (360 - actualDegree) % 360;
+            const winnerIndex = Math.floor(normalizedDegree / (360 / players.length));
+            const winner = players[winnerIndex];
+
+            winnerText.textContent = winner.name;
+            winnerImg.src = winner.icon;
+            modal.style.display = 'flex';
+        }
+
+        function addRandomNames() {
+            let availableNames = randomPool.filter(n => !players.some(p => p.name === n));
+            if (availableNames.length < 3) return;
+
+            // Pick 3 random distinct names from available pool
+            for (let i = 0; i < 3; i++) {
+                const randIndex = Math.floor(Math.random() * availableNames.length);
+                const name = availableNames.splice(randIndex, 1)[0];
+                players.push({
+                    name: name,
+                    icon: `https://api.dicebear.com/7.x/bottts/svg?seed=${name}`
+                });
+            }
+
+            if (players.length >= 10) {
+                addBtn.disabled = true;
+                addBtn.textContent = 'Max Limit Reached';
+            }
+
+            preloadImages(() => drawWheel());
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        // Initialize App
+        preloadImages(() => drawWheel());
+        spinBtn.addEventListener('click', spin);
+        addBtn.addEventListener('click', addRandomNames);
+    </script>
+</body>
+</html>
